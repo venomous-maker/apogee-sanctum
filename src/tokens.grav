@@ -2,7 +2,7 @@
 // secret is stored), its migration, and where tokens are kept (the app's
 // database through Orbit, or memory for tests).
 import "std"
-import "grav-orbit"
+import { Blueprint, Migration, Model, Query, Schema, TableMap } from "grav-orbit"
 use orbit.*
 
 namespace apogee {

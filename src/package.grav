@@ -3,12 +3,12 @@
 // (over the app's own user provider), the abilities: and ability: middleware,
 // and the sanctum:prune-expired command.
 import "std"
-import "apogee-config"
-import "apogee-package"
-import "apogee-routing"
-import "apogee-console"
-import "apogee-auth"
-import "grav-cache"
+import { Config, Env } from "apogee-config"
+import { ApogeePackage, PackageContext } from "apogee-package"
+import { Router } from "apogee-routing"
+import { ConsoleCommand } from "apogee-console"
+import { AuthManager, SessionGuard } from "apogee-auth"
+import { Cache, CacheRepository } from "grav-cache"
 import "tokens.grav"
 import "sanctum.grav"
 use cache.*
