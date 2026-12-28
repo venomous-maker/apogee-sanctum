@@ -78,7 +78,7 @@ namespace apogee {
         // the name holds a tab (such a token is simply not cached).
         // (about ten times cheaper than JSON: see bench/tokens.grav)
         static fn encode(t: PersonalAccessToken) -> string {
-            if (Str.contains(t.ownerType + t.ownerId + t.tokenHash + t.abilities, "\t")) { return ""; }
+            if (Str.contains(t.ownerType, "\t") || Str.contains(t.ownerId, "\t") || Str.contains(t.tokenHash, "\t") || Str.contains(t.abilities, "\t")) { return ""; }
             return "1\t${t.id}\t${t.expiresAt}\t${t.lastUsedAt}\t${t.issuedAt}\t" + t.ownerType + "\t" + t.ownerId + "\t" +
                    t.tokenHash + "\t" + t.abilities + "\t" + t.name;
         }
@@ -115,7 +115,8 @@ namespace apogee {
         static fn ownerId(user: any) -> string { return (user as Authenticatable).authId(); }
 
         // A new token for `user` (abilities ["*"]: anything; expiresAt in unix seconds, 0 for the default).
-        static fn createToken(user: any, name: string, abilities: Array<string> = ["*"], expiresAt: long = 0) -> NewAccessToken {
+        // (the default is given its type: with overloads, a bare ["*"] does not match Array<string>)
+        static fn createToken(user: any, name: string, abilities: Array<string> = ["*"] as Array<string>, expiresAt: long = 0) -> NewAccessToken {
             let t = new PersonalAccessToken();
             t.ownerType = Sanctum.ownerType(user);
             t.ownerId = Sanctum.ownerId(user);
@@ -129,6 +130,13 @@ namespace apogee {
             Sanctum.store.insert(t);
             Sanctum.forget(t.id);                              // (an id looked up before it existed is remembered as unknown)
             return new NewAccessToken(t, str(t.id) + "|" + secret);
+        }
+        // createToken(user, "deploy script", "servers:read", "deploy")
+        static fn createToken(user: any, name: string, ability: string, ...more: string) -> NewAccessToken {
+            let all = new Array<string>();
+            all.push(ability);
+            for (a in more) { all.push(a); }
+            return Sanctum.createToken(user, name, all);
         }
         static fn tokensOf(user: any) -> Array<PersonalAccessToken> { return Sanctum.store.ofOwner(Sanctum.ownerType(user), Sanctum.ownerId(user)); }
         // Revokes one token (by id); whether it existed.
@@ -252,11 +260,10 @@ namespace apogee {
         constructor(names: Array<string>, all: bool) { self.names = names; self.all = all; }
         fn handle(req: Request, next: fn(Request) -> Response) -> Response {
             if (req.user == null) { throw new HttpException(401); }
+            // (all: until one is missing; any: until one is there)
             let ok = self.all;
             for (n in self.names) {
-                let can = Sanctum.tokenCan(req, n);
-                if (self.all && !can) { ok = false; }
-                if (!self.all && can) { ok = true; }
+                if (Sanctum.tokenCan(req, n) != self.all) { ok = !self.all; break; }
             }
             if (!ok) { throw new HttpException(403, "This token cannot do that."); }
             return next(req);
