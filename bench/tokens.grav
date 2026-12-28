@@ -48,3 +48,7 @@ bench "lookup: store, no cache" {
 bench "encode" { B.setup(); B.n += Sanctum.encode(B.token).length }
 bench "decode" { B.setup(); B.n += Sanctum.decode(B.text).id }
 bench "sha256 of the secret" { B.setup(); B.n += Hash.sha256(B.plain).length }
+bench "can: the last of four abilities" {
+    B.setup(); B.token.abilities = "servers:read,servers:write,posts:read,deploy"
+    if (B.token.can("deploy")) { B.n += 1 }
+}
