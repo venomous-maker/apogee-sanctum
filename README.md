@@ -14,7 +14,7 @@ import "std"
 import "apogee-sanctum"
 use apogee.*
 
-let t = Sanctum.createToken(user, "deploy script", ["servers:read", "deploy"])
+let t = Sanctum.createToken(user, "deploy script", "servers:read", "deploy")     // or a list, and an expiry
 print(t.plainText)                                   // "17|9f2c…": shown once, stored only as a hash
 
 router.middleware(["auth:sanctum", "abilities:deploy"]).group(fn(r: Router) { r.post("/deploy", deploy) })
