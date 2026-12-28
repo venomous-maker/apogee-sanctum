@@ -22,10 +22,22 @@ namespace apogee {
         public expiresAt: long = 0
         public issuedAt: long = 0
         constructor() {}
-        // (a check scans the text: no list is made for it)
+        // (a check scans the text: nothing is made for it)
         fn can(ability: string) -> bool {
-            if (self.abilities == "*") { return true; }
-            return Str.contains("," + self.abilities + ",", "," + ability + ",") || Str.contains("," + self.abilities + ",", ",*,");
+            let all = self.abilities;
+            return all == "*" || PersonalAccessToken.lists(all, ability) || PersonalAccessToken.lists(all, "*");
+        }
+        // Whether `item` is in the comma-separated `list`.
+        private static fn lists(list: string, item: string) -> bool {
+            if (item == "") { return Str.contains("," + list + ",", ",,"); }
+            let n = list.length;
+            let at = Str.indexOf(list, item);
+            while (at >= 0) {
+                let end = at + item.length;
+                if ((at == 0 || list[at - 1] == (44 as byte)) && (end == n || list[end] == (44 as byte))) { return true; }
+                at = Str.indexFrom(list, item, at + 1);
+            }
+            return false;
         }
         fn cant(ability: string) -> bool { return !self.can(ability); }
         fn abilityList() -> Array<string> { return Str.split(self.abilities, ","); }

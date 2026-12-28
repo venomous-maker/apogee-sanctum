@@ -6,6 +6,20 @@ compiler versions it builds with.
 
 ## Unreleased
 
+### Requirements
+
+- Needs grav 1.24.0 or later, for variadic methods.
+
+### Added
+
+- `Sanctum.createToken(user, "name", "servers:read", "deploy")`: abilities one by one, beside
+  the form that takes a list.
+
+### Changed
+
+- Checking an ability allocates nothing: about 3 times faster for a token with several.
+- The `abilities` and `ability` middleware stop at the first ability that decides.
+
 ## 0.1.4 (2026-12-15)
 
 - Dependencies moved to their new releases: apogee-session 0.2.5, apogee-auth 0.2.5, apogee-package 0.1.4.

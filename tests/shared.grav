@@ -102,3 +102,17 @@ test "the cached text keeps every field, and any name" {
     t.ownerId = "odd\tid"
     assertEq(Sanctum.encode(t), "")                                   // not cached
 }
+
+test "what a token may do: whole names only; abilities one by one" {
+    let t = new PersonalAccessToken()
+    t.abilities = "servers:read,deploy,read"
+    assert(t.can("servers:read") && t.can("deploy") && t.can("read"))
+    assert(!t.can("servers") && !t.can("dep") && !t.can("ead") && !t.can("*") && !t.can(""))
+    t.abilities = "a,*"
+    assert(t.can("a") && t.can("anything"))
+    t.abilities = ""
+    assert(!t.can("a"))
+    let made = Sanctum.createToken(new Member(9), "cli", "servers:read", "deploy")
+    assertEq(made.token.abilities, "servers:read,deploy")
+    assertEq(Sanctum.createToken(new Member(9), "cli", "deploy").token.abilities, "deploy")
+}
