@@ -6,6 +6,11 @@ compiler versions it builds with.
 
 ## Unreleased
 
+### Security
+
+- Uses apogee-auth 0.3.1: signing in no longer
+  tells which accounts exist (an unknown email costs a password check, as a wrong password does).
+
 ## 0.2.0 (2026-12-29)
 
 ### Requirements
